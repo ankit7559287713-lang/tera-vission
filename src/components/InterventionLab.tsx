@@ -6,7 +6,7 @@ import {
 } from '../types/earthsim.ts';
 import { api } from '../api/client.ts';
 import {
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   Cpu,
   CheckCircle,
@@ -88,7 +88,7 @@ export const InterventionLab: React.FC<InterventionLabProps> = ({
               Budget-Constrained Intervention Optimizer
             </h2>
             <p className="text-xs text-[#66736A] mt-0.5">
-              Evaluates marginal cost-effectiveness ratios (Impact per $1M / ₹8.3 Cr) using an explainable knapsack ranking algorithm for {cityName}.
+              Evaluates marginal cost-effectiveness ratios (Impact per ₹10 Cr) using an explainable knapsack ranking algorithm for {cityName}.
             </p>
           </div>
 
@@ -103,7 +103,7 @@ export const InterventionLab: React.FC<InterventionLabProps> = ({
               <div className="border-l border-[#DDE4DA] pl-3 text-right">
                 <div className="text-[10px] text-[#66736A] uppercase font-mono">Budget Allocated</div>
                 <div className="text-lg font-mono font-bold text-[#183D30]">
-                  ${result.totalCostMillions}M <span className="text-xs text-[#66736A] font-normal">/ ${budget}M</span>
+                  ₹{result.totalCostMillions} Cr <span className="text-xs text-[#66736A] font-normal">/ ₹{budget} Cr</span>
                 </div>
               </div>
             </div>
@@ -116,10 +116,10 @@ export const InterventionLab: React.FC<InterventionLabProps> = ({
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
               <label className="font-bold text-[#183D30] flex items-center gap-1.5">
-                <DollarSign className="w-4 h-4 text-[#245B43]" /> Municipal Capital Budget Ceiling:
+                <IndianRupee className="w-4 h-4 text-[#245B43]" /> Municipal Capital Budget Ceiling:
               </label>
               <span className="font-mono text-base font-bold text-[#245B43]">
-                ${budget} Million USD
+                ₹{budget} Crores
               </span>
             </div>
             <input
@@ -132,9 +132,9 @@ export const InterventionLab: React.FC<InterventionLabProps> = ({
               className="w-full h-2 bg-[#DDE4DA] rounded-lg appearance-none cursor-pointer accent-[#245B43]"
             />
             <div className="flex justify-between text-[10px] text-[#66736A]">
-              <span>$5M (Pilot Scale)</span>
-              <span>$50M (Major Municipal Scheme)</span>
-              <span>$100M (Comprehensive Transformation)</span>
+              <span>₹5 Cr (Pilot Scale)</span>
+              <span>₹50 Cr (Major Municipal Scheme)</span>
+              <span>₹100 Cr (Comprehensive Transformation)</span>
             </div>
           </div>
 
@@ -182,79 +182,93 @@ export const InterventionLab: React.FC<InterventionLabProps> = ({
       )}
 
       {/* Ranked Intervention Portfolio */}
-      {result && (
+            {loading && !result ? (
+        <div className="bg-white border border-[#DDE4DA] rounded-xl p-12 text-center space-y-3">
+          <div className="w-8 h-8 border-3 border-[#245B43] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="text-sm font-bold text-[#183D30]">Evaluating Budget Optimization Model</div>
+          <div className="text-xs text-[#66736A]">Calculating marginal cost-effectiveness ratios and Pareto efficiency curve for {cityName}...</div>
+        </div>
+      ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-[#183D30] uppercase tracking-wide flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#245B43]" />
-              Ranked Cost-Effective Portfolio ({result.rankedInterventions.length} Options Evaluated)
+              Ranked Cost-Effective Portfolio ({(result?.rankedInterventions || []).length} Options Evaluated)
             </h3>
 
-            <button
-              onClick={handleApply}
-              disabled={applied || loading}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
-                applied
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-[#245B43] hover:bg-[#183D30] text-white'
-              }`}
-            >
-              {applied ? (
-                <>
-                  <CheckCircle className="w-4 h-4" />
-                  <span>Applied to Active Simulation</span>
-                </>
-              ) : (
-                <>
-                  <span>Apply Portfolio to Simulation</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+            {result && (
+              <button
+                onClick={handleApply}
+                disabled={applied || loading}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
+                  applied
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-[#245B43] hover:bg-[#183D30] text-white'
+                }`}
+              >
+                {applied ? (
+                  <>
+                    <CheckCircle className="w-4 h-4" />
+                    <span>Applied to Active Simulation</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Apply Portfolio to Simulation</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {result.rankedInterventions.map((item) => (
-              <div
-                key={item.interventionId}
-                className="bg-white border border-[#DDE4DA] rounded-xl p-4 space-y-3 hover:border-[#477F78] transition-all shadow-xs"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[10px] font-mono font-bold text-[#245B43] bg-[#E7EEE5] px-1.5 py-0.5 rounded">
-                      Rank #{item.rank} · Priority
-                    </span>
-                    <h4 className="text-sm font-bold text-[#183D30] mt-1">{item.name}</h4>
+          {(result?.rankedInterventions || []).length === 0 ? (
+            <div className="bg-white border border-[#DDE4DA] rounded-xl p-8 text-center text-xs text-[#66736A]">
+              {loading ? 'Computing optimal intervention ranking...' : 'No intervention rankings available for this budget configuration. Try adjusting the budget or priority.'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(result?.rankedInterventions || []).map((item) => (
+                <div
+                  key={item.interventionId}
+                  className="bg-white border border-[#DDE4DA] rounded-xl p-4 space-y-3 hover:border-[#477F78] transition-all shadow-xs"
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold text-[#245B43] bg-[#E7EEE5] px-1.5 py-0.5 rounded">
+                        Rank #{item.rank || 1} · Priority
+                      </span>
+                      <h4 className="text-sm font-bold text-[#183D30] mt-1">{item.name}</h4>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] text-[#66736A]">Recommended</div>
+                      <div className="text-sm font-bold font-mono text-[#245B43]">
+                        {item.recommendedValue ?? 0}%
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-[10px] text-[#66736A]">Recommended</div>
-                    <div className="text-sm font-bold font-mono text-[#245B43]">
-                      {item.recommendedValue}%
+
+                  <p className="text-xs text-[#66736A] leading-relaxed">
+                    {item.justification}
+                  </p>
+
+                  <div className="pt-2 border-t border-[#DDE4DA] grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-[10px] text-[#66736A] block">Capex Outlay:</span>
+                      <span className="font-mono font-bold text-[#183D30]">
+                        ₹{item.estimatedCostMillions ?? 0} Cr
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] text-[#66736A] block">Impact / ₹1 Cr:</span>
+                      <span className="font-mono font-bold text-emerald-800">
+                        {item.costEffectivenessRatio ?? 0} pts/₹Cr
+                      </span>
                     </div>
                   </div>
                 </div>
-
-                <p className="text-xs text-[#66736A] leading-relaxed">
-                  {item.justification}
-                </p>
-
-                <div className="pt-2 border-t border-[#DDE4DA] grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-[10px] text-[#66736A] block">Capex Outlay:</span>
-                    <span className="font-mono font-bold text-[#183D30]">
-                      ${item.estimatedCostMillions}M
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[10px] text-[#66736A] block">Impact / $1M:</span>
-                    <span className="font-mono font-bold text-emerald-800">
-                      {item.costEffectivenessRatio} pts/$M
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           {/* Pareto Frontier Insights */}
           {paretoFrontier && (
@@ -264,21 +278,21 @@ export const InterventionLab: React.FC<InterventionLabProps> = ({
                 Marginal Returns Curve (Pareto Capital Frontier)
               </h4>
               <p className="text-xs text-[#66736A] mb-4">
-                Shows modeled resilience gains at different public investment levels. Values are scenario estimates, not guaranteed outcomes.
+                Demonstrates how overall city resilience scales as public investment expands from ₹10 Cr to ₹100 Cr:
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                {paretoFrontier.frontierPoints.map((step) => (
+                {(paretoFrontier.frontierPoints || paretoFrontier.frontierSteps || []).map((step: any) => (
                   <div
                     key={step.budgetMillions}
                     className="bg-[#F6F7F1] border border-[#DDE4DA] rounded-lg p-3"
                   >
-                    <div className="text-xs text-[#66736A]">${step.budgetMillions}M Budget</div>
+                    <div className="text-xs text-[#66736A]">₹{step.budgetMillions} Cr Budget</div>
                     <div className="text-base font-mono font-bold text-[#183D30] mt-0.5">
                       +{step.projectedResilienceGain} pts
                     </div>
                     <div className="text-[10px] text-[#245B43] mt-1 font-medium">
-                      Efficiency: {step.costEffectiveness.toFixed(2)} pts/$M
+                      Efficiency: {step.costEffectiveness ?? step.marginalEfficiency ?? 0}
                     </div>
                   </div>
                 ))}
